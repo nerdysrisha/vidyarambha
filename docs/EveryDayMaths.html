@@ -693,6 +693,9 @@ DATEREMOVAL--
 .eng-lex { display:flex; align-items:center; gap:12px; margin-top:6px; border-top:1px solid #2a2a2a; padding-top:6px; }
 .eng-lword { font-size:30px; line-height:1.5; }
 .eng-lmean { font-size:16px; color:#aaa; font-family:Arial,sans-serif; }
+.eng-letters.eng-flow { grid-template-columns:repeat(var(--cols,6),1fr); gap:10px; }
+.eng-flow .eng-lcard { text-align:center; padding:2px 6px 4px; }
+.eng-flow .eng-lrow { justify-content:center; }
 .eng-limg { height:84px; max-width:120px; object-fit:contain; border-radius:8px; cursor:zoom-in; }
 .eng-wq { font-size:28px; line-height:1.5; padding:6px 0 0 20px; }
 .eng-wline { height:84px; border-bottom:2px solid #555; margin:0 0 4px 20px; }
@@ -702,6 +705,7 @@ DATEREMOVAL--
     .eng-letters { grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); }
     .eng-lbig, .eng-ltrace { font-size:var(--lfs, 64px); }
     .eng-letters.eng-wide { grid-template-columns:1fr; }
+    .eng-letters.eng-flow { grid-template-columns:repeat(3,1fr); gap:8px; }
     .eng-lword { font-size:24px; }
     .eng-wq { font-size:19px; padding-left:4px; }
     .eng-wline { height:68px; margin-left:4px; }
@@ -2896,10 +2900,12 @@ function engRenderSection(list, sec, n, si, cfg) {
 
     switch (sec.type) {
         case "letters": {           // items: "అ" or {l, w, m, name, image}; sec.trace = number of tracing copies (default 1, 0 = none)
-            const traces = sec.trace != null ? sec.trace : 1;
+            const flow = !!sec.flow;      // flow:true = letters only, 3 per row on mobile (sec.cols = columns on desktop, default 6)
+            const traces = sec.trace != null ? sec.trace : (flow ? 0 : 1);
             const g = engEl("div", "eng-letters");
+            if (flow) { g.classList.add("eng-flow"); if (sec.cols) g.style.setProperty("--cols", sec.cols); }
             const gcount = t => window.Intl && Intl.Segmenter ? [...new Intl.Segmenter(undefined, { granularity: "grapheme" }).segment(t)].length : [...t].length;
-            if (items.some(it => gcount(typeof it === "string" ? it : it.l || "") > 1)) g.classList.add("eng-wide");   // multi-letter words need wider cards
+            if (!flow && items.some(it => gcount(typeof it === "string" ? it : it.l || "") > 1)) g.classList.add("eng-wide");   // multi-letter words need wider cards
             items.forEach(it => {
                 const o = typeof it === "string" ? { l: it } : it;
                 const card = engEl("div", "eng-lcard");
