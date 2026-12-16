@@ -1,0 +1,112 @@
+ 
+
+## What we need
+
+| What | Why |
+|---|---|
+| **VS Code** | The free editor where you open and run the course notebooks. |
+| **uv** | A small tool that installs Python and all the course packages for you, at the exact versions the course was tested with. |
+| **The course folder** | All notebooks and files of the course. |
+| **A `.env` file** | A private file that holds your API keys, so you never type them into a notebook. |
+
+ 
+---
+
+## Step 1 - Install VS Code
+
+1. Download VS Code from https://code.visualstudio.com/ and install it with the default options.
+2. Open VS Code. Click the **Extensions** icon in the left bar (four small squares), or press `Ctrl + Shift + X` (`Cmd + Shift + X` on a Mac).
+3. Search for **Python** and click **Install** on the one published by *Microsoft*.
+4. Search for **Jupyter** and click **Install** on the one published by *Microsoft*.
+
+---
+
+## Step 2 - Clone below
+
+1. Git clone this "git clone https://github.com/nerdysrisha/agentic-ai.git" 
+
+---
+
+## Step 3 - Open in vscode
+
+ 
+---
+
+## Step 4 - Open the terminal inside VS Code
+
+---
+
+## Step 5 - Install uv
+
+Paste the command for your computer into the VS Code terminal and press **Enter**.
+
+**Windows:**
+ 
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
+
+[Environment]::SetEnvironmentVariable("Path", "$env:USERPROFILE\.local\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
+
+$env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
+uv --version
+ 
+**Restart VSCode if needed to pick the settings**
+ 
+---
+
+## Step 6 - Install everything for the course. No problem re-running. Also commit to own github repo
+
+cd C:\ws\agentic-ai\
+uv sync
+ 
+git add .
+git status
+git commit -m "Add uv project config, lock file and course content"
+git push
+
+ 
+---
+
+## Step 7 - Create your `.env` file and add your API key. https://console.mistral.ai/api-keys   (nerdysrisha email)
+
+1. Create your own copy of the example settings file.  Here i have free mistral account, gotten an api key and using it. 
+
+
+Copy-Item .env.example .env
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+Add-Content .env "`nMISTRAL_API_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxapikeyxxxxxxxxxxxxxxxxxxxxx"
+Select-String MISTRAL .env
+
+ 
+ 
+ 
+---
+
+## Step 8 - Run your first notebook
+
+1. In the Explorer panel, open **`Part1`** and click **`Basic_Agent.ipynb`**.
+2. Click **Select Kernel** in the top-right corner of the notebook → **Python Environments** → choose **`.venv`** (Python 3.12).
+   The *kernel* is the Python environment that runs the notebook. You select `.venv` once per notebook, and VS Code remembers it.
+3. Click into the first **code** cell and press `Shift + Enter` to run it. It should print:
+
+   ```
+   Ready: course .venv kernel | Python 3.12.10
+   ```
+
+4. Run the next cell. It should print:
+
+   ```
+   All required API keys are loaded.
+   ```
+
+5. Keep pressing `Shift + Enter` to run the cells from top to bottom.
+
+Your setup is done. Every other notebook in the course works the same way: open it, select the `.venv` kernel, and run the cells from top to bottom.
+
+---
+
+## Coming back later
+
+Open VS Code, then **File → Open Recent** → your course folder. There is nothing to install again.
+
+---
+ 
