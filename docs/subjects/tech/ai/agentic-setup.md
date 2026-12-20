@@ -1,3 +1,9 @@
+## High-Level-Understanding
+
+![High-level overview: normal user-to-LLM interaction compared with an agent using an LLM and tools](subjects/tech/ai/agentic/high-level-understanding.png)
+
+---
+
  
 
 ## What we need
