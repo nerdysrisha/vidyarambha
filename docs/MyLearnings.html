@@ -877,11 +877,24 @@ function loadTopic(flatIndex) {
     counterEl.textContent = (flatIndex + 1) + " / " + flatTopics.length;
     contentBox.innerHTML = '<div style="color:#8a7a5a;padding:10px 0;">Loading…</div>';
 
-    fetch(topic.path)
+    // Fetch the latest topic on every selection, bypassing the browser HTTP cache.
+    // The unique query parameter also helps avoid stale intermediary/CDN cache entries.
+    const cacheBustUrl = topic.path + (topic.path.includes("?") ? "&" : "?") + "v=" + Date.now();
+    fetch(cacheBustUrl, { cache: "no-store" })
         .then(r => { if (!r.ok) throw new Error("HTTP " + r.status + " for " + topic.path); return r.text(); })
         .then(raw => {
             const html = (topic.ext === "md" && window.marked) ? marked.parse(raw) : raw;
             contentBox.innerHTML = topic.ext === "md" ? html : '<div class="page-canvas">' + html + '</div>';
+            // Refresh same-origin images embedded in topic content as well.
+            contentBox.querySelectorAll("img[src]").forEach(img => {
+                try {
+                    const imageUrl = new URL(img.getAttribute("src"), document.baseURI);
+                    if (imageUrl.origin === location.origin) {
+                        imageUrl.searchParams.set("v", Date.now().toString());
+                        img.src = imageUrl.href;
+                    }
+                } catch (_) { /* Leave unusual or invalid image URLs unchanged. */ }
+            });
             contentBox.classList.remove("has-fold");
             activeFold = null;
             if (topic.ext === "md") makeFoldable(contentBox);
