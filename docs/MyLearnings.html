@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>My Tech Learnings</title>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/vs2015.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <style>
 html, body {
@@ -294,8 +294,8 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; backgrou
 
 /* fenced code blocks — dark panel sitting inside the light page, syntax highlighted */
 #content-box pre {
-    background: #1a1a1a;
-    border: 1px solid #2e2a22;
+    background: #0d2036;
+    border: 1px solid #1f4166;
     border-radius: 8px;
     padding: 16px 18px;
     overflow-x: hidden;               /* long lines wrap instead of scrolling sideways */
@@ -358,15 +358,15 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; backgrou
     position: absolute;
     top: 8px;
     right: 8px;
-    background: #2a261e;
-    border: 1px solid #3a3527;
-    color: #c9a15a;
+    background: #14304f;
+    border: 1px solid #2a5580;
+    color: #9cdcfe;
     border-radius: 5px;
     padding: 3px 9px;
     font-size: 11px;
     cursor: pointer;
 }
-.copy-code-btn:hover { background: #35301f; color: #fff; }
+.copy-code-btn:hover { background: #007acc; color: #fff; }
 .copy-code-btn.copied { color: #8fd6b0; border-color: #8fd6b055; }
 
 /* NAV BAR */
@@ -460,10 +460,13 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; backgrou
 #content-box .fold-tools button.nav { padding: 3px 9px; font-size: 0.85em; }
 #content-box details.fold > summary { position: sticky; top: calc(var(--tb) - 1px); z-index: 20; background: #f3ecdc; border-radius: 8px; }
 #content-box details.fold[open] > summary { border-bottom: 1px solid #e8e2d5; border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-#content-box .fold-next { display: block; width: 100%; margin: 14px 0 4px 0; font: inherit; font-size: 0.85em; cursor: pointer; padding: 7px 10px; border: 1px dashed #c9a15a; border-radius: 6px; background: #fffdf8; color: #a1521f; text-align: center; }
 @media (max-width: 700px) {
   #content-box .fold-tools { margin: 0 -10px 12px -10px; padding: 6px 10px; }
 }
+/* smooth open / close */
+:root { interpolate-size: allow-keywords; }
+#content-box details.fold::details-content { height: 0; overflow: clip; transition: height 0.3s ease, content-visibility 0.3s allow-discrete; }
+#content-box details.fold[open]::details-content { height: auto; }
 </style>
 </head>
 <body>
@@ -816,7 +819,7 @@ function makeFoldable(root) {
         dets[n].open = true;
         cur = n; lastGo = Date.now();
         sel.value = String(topIdx[n]);
-        requestAnimationFrame(() => scrollToEl(dets[n], dets[n], true));
+        setTimeout(() => scrollToEl(dets[n], dets[n], true), 320);
     }
 
     tools.addEventListener("click", e => {
@@ -833,23 +836,7 @@ function makeFoldable(root) {
         cur = dets.indexOf(t.det); lastGo = Date.now();
         sel.value = String(topIdx[cur]);
         sel.blur();                                      // so Up/Down keys go to section navigation, not the drop-down
-        requestAnimationFrame(() => scrollToEl(t.top ? t.det : t.el, t.det, t.top));
-    });
-
-    // "Next section" button at the end of each section
-    dets.forEach((d, i) => {
-        const nxt = dets[i + 1];
-        const btn = document.createElement("button");
-        btn.className = "fold-next";
-        btn.textContent = nxt
-            ? "Close this & go to next: " + nxt.querySelector("summary h2").textContent.trim() + " \u25BC"
-            : "Close this & back to top \u25B2";
-        btn.addEventListener("click", () => {
-            d.open = false;
-            if (nxt) { nxt.open = true; requestAnimationFrame(() => scrollToEl(nxt, nxt, true)); }
-            else root.scrollTo({ top: 0, behavior: "smooth" });
-        });
-        d.querySelector(".fold-body").appendChild(btn);
+        setTimeout(() => scrollToEl(t.top ? t.det : t.el, t.det, t.top), 320);
     });
 
     // blank space at the end so even the last section can be scrolled up to the top
@@ -946,7 +933,7 @@ function wireCopyButtons() {
         btn.className = "copy-code-btn";
         btn.textContent = "Copy";
         btn.addEventListener("click", () => {
-            navigator.clipboard.writeText(pre.innerText.replace(/^Copy\n?/, "")).then(() => {
+            navigator.clipboard.writeText((pre.querySelector("code") || pre.firstChild).textContent).then(() => {
                 btn.textContent = "Copied";
                 btn.classList.add("copied");
                 setTimeout(() => { btn.textContent = "Copy"; btn.classList.remove("copied"); }, 1200);
