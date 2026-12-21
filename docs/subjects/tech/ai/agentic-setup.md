@@ -83,6 +83,26 @@ Add-Content .env "`nMISTRAL_API_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxapikeyxxxxxxxxxxxx
 Select-String MISTRAL .env
 
  
+2. If Mistral fails, get a free key at https://console.groq.com/keys (no credit card needed).
+
+3. Create your own copy of the example settings file (skip if `.env` already exists):
+
+```powershell
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+4. Put your key on the `GROQ_API_KEY` line (no quotes, replace the placeholder): Save somewhere else also safely. Eg. Vault etc. 
+
+```powershell
+(Get-Content .env) -replace '^GROQ_API_KEY=.*', 'GROQ_API_KEY=<YOUR_GROQ_API_KEY>' | Set-Content .env
+```
+
+5. Check it was saved (the value should start with `gsk_`):
+
+```powershell
+Select-String GROQ_API_KEY .env
+```
+
  
  
 ---
@@ -192,6 +212,117 @@ print("All LangChain imports OK")
 
    ```
    
+   
+   
+4. Fill a Prompt Template with a Variable (No API Key Needed)
+
+
+
+   ```
+   
+cd C:\ws\agentic-ai
+
+@'
+from langchain.prompts import PromptTemplate
+
+# Define a simple prompt template
+prompt_template = PromptTemplate(
+    input_variables=["name"],
+    template="Hello, {name}! How can I help you today?"
+)
+
+# Generate the prompt by filling in the variable
+formatted_prompt = prompt_template.format(name="yourname")
+print(formatted_prompt)  # Output: Hello, yourname! How can I help you today?
+'@ | uv run --no-project --python 3.12 --with "langchain>=0.3.14,<0.4" python -
+
+
+
+   ```
+   
+  
+
+5. Test the Groq Connection by Asking the Model a Question
+
+
+
+   ```
+   
+cd C:\ws\agentic-ai
+
+@'
+import os
+from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
+
+load_dotenv(".env", override=True)
+key = os.getenv("GROQ_API_KEY")
+print(key[:4], len(key))   # should print: gsk_ and a length of about 56
+
+chat_model = ChatOpenAI(
+    model="openai/gpt-oss-120b",
+    base_url="https://api.groq.com/openai/v1",
+    api_key=key,
+)
+print(chat_model.invoke("What is Capital of INDIA?").content)
+'@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain-openai>=0.2.14,<0.4" python -
+
+
+
+
+   ```
+   
+   
+   
+  
+
+6. Run a Prompt Chain That Suggests Topics to Learn in Deep Learning
+
+
+
+   ```
+   
+cd C:\ws\agentic-ai
+
+@'
+import os, warnings
+warnings.filterwarnings("ignore")
+
+from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
+from langchain.prompts import PromptTemplate
+from langchain.chains import LLMChain
+
+load_dotenv(".env", override=True)
+
+llm = ChatOpenAI(
+    model="openai/gpt-oss-120b",
+    base_url="https://api.groq.com/openai/v1",
+    api_key=os.getenv("GROQ_API_KEY"),
+)
+
+learn_template = """
+I want you to act as a consultant for a AI training
+Return a list of topics and why it is important to learn in given area of AI
+The description should be relevant to recent advancement in AI
+What are some good topics to learn in {AI_topic}
+"""
+
+prompt_template = PromptTemplate(
+    input_variables=["AI_topic"],
+    template=learn_template,
+)
+
+description = "Please suggest me topics to learn in Deep learning"
+
+chain = LLMChain(llm=llm, prompt=prompt_template)
+
+result = chain.invoke({"AI_topic": description})
+print(result["text"])
+'@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" python -
+
+
+   ```
    
    
    
