@@ -116,3 +116,82 @@ Open VS Code, then **File → Open Recent** → your course folder. There is not
 
 ---
  
+
+## Check all is good 
+
+1. Run a Quick Setup Check from PowerShell, No Notebook or .venv Needed
+
+   ```
+ 
+cd C:\ws\agentic-ai
+
+@'
+import sys, os
+from importlib.util import find_spec
+from dotenv import load_dotenv
+
+load_dotenv(".env", override=True)
+print("Python:", sys.version.split()[0], "OK" if sys.version_info[:2] == (3, 12) else "(course expects 3.12)")
+
+for pkg in ["langchain_openai", "dotenv"]:
+    print(pkg, "OK" if find_spec(pkg) else "MISSING")
+
+key = os.getenv("GROQ_API_KEY") or ""
+print("GROQ_API_KEY:", "OK" if key.startswith("gsk_") else "MISSING or placeholder")
+'@ | uv run --no-project --python 3.12 --with python-dotenv --with langchain-openai python -
+
+
+   ```
+   
+   
+2. Check That Required API Keys Are Loaded from .env
+
+   ```
+cd C:\ws\agentic-ai
+
+@'
+import os
+from dotenv import load_dotenv
+
+load_dotenv(".env", override=True)
+
+REQUIRED_KEYS = ["GROQ_API_KEY"]
+
+missing = [key for key in REQUIRED_KEYS if not os.getenv(key)]
+if missing:
+    print("Missing required keys:", ", ".join(missing))
+else:
+    print("All required API keys are loaded.")
+'@ | uv run --no-project --with python-dotenv python -
+
+   ```
+   
+3. Check That the LangChain Imports Work from PowerShell (Warnings Hidden)
+
+
+
+   ```
+   
+   
+cd C:\ws\agentic-ai
+
+@'
+import warnings
+warnings.filterwarnings("ignore")
+
+from langchain.tools import Tool
+from langchain_community.tools import DuckDuckGoSearchRun
+from langchain.prompts import PromptTemplate
+from langchain_openai import ChatOpenAI
+from langchain.chains import LLMChain
+from langchain.agents import initialize_agent, AgentType
+
+print("All LangChain imports OK")
+'@ | uv run --no-project --python 3.12 --with "langchain>=0.3.14,<0.4" --with "langchain-community>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" --with ddgs python -
+
+
+   ```
+   
+   
+   
+   
