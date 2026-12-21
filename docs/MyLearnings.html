@@ -484,8 +484,10 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; backgrou
 }
 /* sample output under the code, inside the same blue block */
 #content-box .code-wrap { flex-wrap: wrap; }
-#content-box .output-btn { right: 196px; }
-#content-box .output-panel { width: 100%; border-top: 1px solid #1f4166; }
+#content-box .output-bar { width: 100%; text-align: left; font: inherit; font-size: 0.8em; cursor: pointer; padding: 6px 14px; background: #14304f; color: #9cdcfe; border: none; border-top: 1px solid #1f4166; border-radius: 0 0 7px 7px; }
+#content-box .output-bar:hover { background: #007acc; color: #fff; }
+#content-box .output-bar[aria-expanded="true"] { border-radius: 0; }
+#content-box .output-panel { width: 100%; }
 #content-box .output-panel[hidden] { display: none; }
 #content-box .output-panel pre { margin: 0; border: none; box-shadow: none; background: #091827; border-radius: 0 0 8px 8px; }
 @media (max-width: 900px) { #content-box .code-wrap { flex-wrap: nowrap; } }
@@ -1012,14 +1014,17 @@ function wireOutputPanels() {
         while (det.firstChild) panel.appendChild(det.firstChild);
         wrap.appendChild(panel);
         det.remove();
-        const btn = document.createElement("button");
-        btn.className = "copy-code-btn output-btn";
-        btn.textContent = "Output";
-        btn.addEventListener("click", () => {
-            panel.hidden = !panel.hidden;
-            btn.textContent = panel.hidden ? "Output" : "Hide output";
-        });
-        wrap.querySelector(":scope > pre").appendChild(btn);
+        panel.querySelectorAll(".copy-code-btn").forEach(b => b.remove());
+        const bar = document.createElement("button");
+        bar.type = "button";
+        bar.className = "output-bar";
+        const paint = () => {
+            bar.textContent = (panel.hidden ? "\u25B8" : "\u25BE") + " Output";
+            bar.setAttribute("aria-expanded", String(!panel.hidden));
+        };
+        bar.addEventListener("click", () => { panel.hidden = !panel.hidden; paint(); });
+        paint();
+        panel.before(bar);
     });
 }
 
