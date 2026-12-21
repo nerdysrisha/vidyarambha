@@ -326,3 +326,74 @@ print(result["text"])
    
    
    
+  
+
+7. Build a ReAct Agent That Chooses Between a Web Search Tool and a Simple Tool
+
+
+
+   ```
+cd C:\ws\agentic-ai
+
+@'
+import os, warnings
+warnings.filterwarnings("ignore")
+
+from dotenv import load_dotenv
+from langchain.tools import Tool
+from langchain_community.tools import DuckDuckGoSearchRun
+from langchain_openai import ChatOpenAI
+from langchain.agents import initialize_agent, AgentType
+
+load_dotenv(".env", override=True)
+
+# ---- Cell 1: search tool ----
+web_search = DuckDuckGoSearchRun()
+
+if os.getenv("TAVILY_API_KEY"):
+    from langchain_tavily import TavilySearch
+    web_search = TavilySearch(max_results=2)
+
+def search_with_fallback(query: str) -> str:
+    try:
+        return str(web_search.invoke(query))
+    except Exception as error:
+        return f"Search failed ({type(error).__name__}). Try a different query, or answer without searching."
+
+search_tool = Tool.from_function(
+    func=search_with_fallback,
+    name=web_search.name,
+    description=web_search.description,
+)
+print("Search tool:", search_tool.name)
+
+# ---- Cell 2: simple tool + ReAct agent ----
+def my_tool_function(query: str) -> str:
+    return f"Tool response: {query}"
+
+my_tool = Tool.from_function(func=my_tool_function, name="simple_tool", description="A simple tool")
+
+llm = ChatOpenAI(
+    model="openai/gpt-oss-120b",
+    base_url="https://api.groq.com/openai/v1",
+    api_key=os.getenv("GROQ_API_KEY"),
+)
+tools = [search_tool, my_tool]
+
+agent = initialize_agent(
+    tools, llm,
+    agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
+    verbose=True,
+    handle_parsing_errors=True,
+)
+
+response = agent.invoke({"input": "What's the weather like today in London?"})
+print(response["output"])
+'@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain>=0.3.14,<0.4" --with "langchain-community>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" --with "langchain-tavily>=0.2,<0.3" --with ddgs python -
+
+
+
+   ```
+   
+   
+   
