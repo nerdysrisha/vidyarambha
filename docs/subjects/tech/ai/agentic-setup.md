@@ -1,12 +1,24 @@
-## High-Level-Understanding
+# Agentic AI Course: Setup Guide
 
-![High-level overview: normal user-to-LLM interaction compared with an agent using an LLM and tools](subjects/tech/ai/agentic/high-level-understanding.png)
+## Contents
+
+- [1. Overview](#1-overview)
+- [2. Install the tools](#2-install-the-tools)
+- [3. Set up the project](#3-set-up-the-project)
+- [4. Add your API key](#4-add-your-api-key)
+- [5. Run your first notebook](#5-run-your-first-notebook)
+- [6. Check all is good](#6-check-all-is-good)
+- [7. Save your work to GitHub](#7-save-your-work-to-github)
 
 ---
 
- 
+## 1. Overview
 
-## What we need
+### High-level understanding
+
+![High-level overview: normal user-to-LLM interaction compared with an agent using an LLM and tools](subjects/tech/ai/agentic/high-level-understanding.png)
+
+### What we need
 
 | What | Why |
 |---|---|
@@ -15,134 +27,137 @@
 | **The course folder** | All notebooks and files of the course. |
 | **A `.env` file** | A private file that holds your API keys, so you never type them into a notebook. |
 
- 
 ---
 
-## Step 1 - Install VS Code
+## 2. Install the tools
+
+### 2.1 VS Code
 
 1. Download VS Code from https://code.visualstudio.com/ and install it with the default options.
 2. Open VS Code. Click the **Extensions** icon in the left bar (four small squares), or press `Ctrl + Shift + X` (`Cmd + Shift + X` on a Mac).
 3. Search for **Python** and click **Install** on the one published by *Microsoft*.
 4. Search for **Jupyter** and click **Install** on the one published by *Microsoft*.
 
----
+### 2.2 uv
 
-## Step 2 - Clone below
-
-1. Git clone this "git clone https://github.com/nerdysrisha/agentic-ai.git" 
-
----
-
-## Step 3 - Open in vscode
-
- 
----
-
-## Step 4 - Open the terminal inside VS Code
-
----
-
-## Step 5 - Install uv
-
-Paste the command for your computer into the VS Code terminal and press **Enter**.
+Paste the commands into the VS Code terminal (``Ctrl + ` ``) and press **Enter**.
 
 **Windows:**
- 
+
+```powershell
 powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"
 
 [Environment]::SetEnvironmentVariable("Path", "$env:USERPROFILE\.local\bin;" + [Environment]::GetEnvironmentVariable("Path", "User"), "User")
 
 $env:Path = [Environment]::GetEnvironmentVariable("Path", "User") + ";" + [Environment]::GetEnvironmentVariable("Path", "Machine")
 uv --version
- 
-**Restart VSCode if needed to pick the settings**
- 
+```
+
+**Restart VS Code if needed to pick up the settings.**
+
 ---
 
-## Step 6 - Install everything for the course. No problem re-running. Also commit to own github repo
+## 3. Set up the project
 
-cd C:\ws\agentic-ai\
+### 3.1 Clone the course folder
+
+```powershell
+cd C:\ws
+git clone https://github.com/nerdysrisha/agentic-ai.git
+```
+
+### 3.2 Open it in VS Code
+
+Use **File → Open Folder** and choose `C:\ws\agentic-ai`.
+
+### 3.3 Open the terminal
+
+Use **Terminal → New Terminal**.
+
+### 3.4 Install everything for the course
+
+It is safe to run this again.
+
+```powershell
+cd C:\ws\agentic-ai
 uv sync
- 
-git add .
-git status
-git commit -m "Add uv project config, lock file and course content"
-git push
+```
 
- 
 ---
 
-## Step 7 - Create your `.env` file and add your API key. https://console.mistral.ai/api-keys   (nerdysrisha email)
+## 4. Add your API key
 
-1. Create your own copy of the example settings file.  Here i have free mistral account, gotten an api key and using it. 
+### 4.1 Create the `.env` file
 
-
-Copy-Item .env.example .env
-if (!(Test-Path .env)) { Copy-Item .env.example .env }
-Add-Content .env "`nMISTRAL_API_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxapikeyxxxxxxxxxxxxxxxxxxxxx"
-Select-String MISTRAL .env
-
- 
-2. If Mistral fails, get a free key at https://console.groq.com/keys (no credit card needed).
-
-3. Create your own copy of the example settings file (skip if `.env` already exists):
+This copies the example file only if `.env` does not exist yet.
 
 ```powershell
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-4. Put your key on the `GROQ_API_KEY` line (no quotes, replace the placeholder): Save somewhere else also safely. Eg. Vault etc. 
+### 4.2 Option A: Mistral
+
+Get a key at https://console.mistral.ai/api-keys (nerdysrisha email, free account).
+
+```powershell
+Add-Content .env "`nMISTRAL_API_KEY=xxxxxxxxxxxxxxxxxxxxxxxxxxapikeyxxxxxxxxxxxxxxxxxxxxx"
+Select-String MISTRAL .env
+```
+
+### 4.3 Option B: Groq (if Mistral fails)
+
+The checks in section 6 use Groq. Get a free key at https://console.groq.com/keys (no credit card needed).
+
+Put your key on the `GROQ_API_KEY` line (no quotes, replace the placeholder). Also save it somewhere safe, for example a vault.
 
 ```powershell
 (Get-Content .env) -replace '^GROQ_API_KEY=.*', 'GROQ_API_KEY=<YOUR_GROQ_API_KEY>' | Set-Content .env
 ```
 
-5. Check it was saved (the value should start with `gsk_`):
+Check it was saved (the value should start with `gsk_`):
 
 ```powershell
 Select-String GROQ_API_KEY .env
 ```
 
- 
- 
 ---
 
-## Step 8 - Run your first notebook
+## 5. Run your first notebook
 
 1. In the Explorer panel, open **`Part1`** and click **`Basic_Agent.ipynb`**.
 2. Click **Select Kernel** in the top-right corner of the notebook → **Python Environments** → choose **`.venv`** (Python 3.12).
    The *kernel* is the Python environment that runs the notebook. You select `.venv` once per notebook, and VS Code remembers it.
 3. Click into the first **code** cell and press `Shift + Enter` to run it. It should print:
 
-   ```
+   ```text
    Ready: course .venv kernel | Python 3.12.10
    ```
 
 4. Run the next cell. It should print:
 
-   ```
+   ```text
    All required API keys are loaded.
    ```
 
 5. Keep pressing `Shift + Enter` to run the cells from top to bottom.
 
-Your setup is done. Every other notebook in the course works the same way: open it, select the `.venv` kernel, and run the cells from top to bottom.
+Your setup is done. Every other notebook in the course works the same way.
+
+**Coming back later:** open VS Code, then **File → Open Recent** → your course folder. There is nothing to install again.
 
 ---
 
-## Coming back later
+## 6. Check all is good
 
-Open VS Code, then **File → Open Recent** → your course folder. There is nothing to install again.
+Run these from PowerShell. No notebook or `.venv` is needed.
 
----
- 
+- **Setup:** 6.1 to 6.3
+- **LangChain and model:** 6.4 to 6.6
+- **Agents:** 6.7 and 6.8
 
-## Check all is good 
+### 6.1 Quick setup check
 
-1. Run a Quick Setup Check from PowerShell, No Notebook or .venv Needed
-
-   ```
- 
+```powershell
 cd C:\ws\agentic-ai
 
 @'
@@ -159,14 +174,11 @@ for pkg in ["langchain_openai", "dotenv"]:
 key = os.getenv("GROQ_API_KEY") or ""
 print("GROQ_API_KEY:", "OK" if key.startswith("gsk_") else "MISSING or placeholder")
 '@ | uv run --no-project --python 3.12 --with python-dotenv --with langchain-openai python -
+```
 
+### 6.2 Check the required API keys are loaded
 
-   ```
-   
-   
-2. Check That Required API Keys Are Loaded from .env
-
-   ```
+```powershell
 cd C:\ws\agentic-ai
 
 @'
@@ -183,16 +195,24 @@ if missing:
 else:
     print("All required API keys are loaded.")
 '@ | uv run --no-project --with python-dotenv python -
+```
 
-   ```
-   
-3. Check That the LangChain Imports Work from PowerShell (Warnings Hidden)
+### 6.3 Check installed package versions
 
+```powershell
+cd C:\ws\agentic-ai
 
+@'
+from importlib.metadata import version
 
-   ```
-   
-   
+for package in ["langchain", "langchain-openai", "openai"]:
+    print(f"{package}: {version(package)}")
+'@ | uv run --no-project --python 3.12 --with "langchain>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" python -
+```
+
+### 6.4 Check the LangChain imports (warnings hidden)
+
+```powershell
 cd C:\ws\agentic-ai
 
 @'
@@ -208,18 +228,11 @@ from langchain.agents import initialize_agent, AgentType
 
 print("All LangChain imports OK")
 '@ | uv run --no-project --python 3.12 --with "langchain>=0.3.14,<0.4" --with "langchain-community>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" --with ddgs python -
+```
 
+### 6.5 Fill a prompt template (no API key needed)
 
-   ```
-   
-   
-   
-4. Fill a Prompt Template with a Variable (No API Key Needed)
-
-
-
-   ```
-   
+```powershell
 cd C:\ws\agentic-ai
 
 @'
@@ -235,19 +248,11 @@ prompt_template = PromptTemplate(
 formatted_prompt = prompt_template.format(name="yourname")
 print(formatted_prompt)  # Output: Hello, yourname! How can I help you today?
 '@ | uv run --no-project --python 3.12 --with "langchain>=0.3.14,<0.4" python -
+```
 
+### 6.6 Test the Groq connection
 
-
-   ```
-   
-  
-
-5. Test the Groq Connection by Asking the Model a Question
-
-
-
-   ```
-   
+```powershell
 cd C:\ws\agentic-ai
 
 @'
@@ -266,22 +271,11 @@ chat_model = ChatOpenAI(
 )
 print(chat_model.invoke("What is Capital of INDIA?").content)
 '@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain-openai>=0.2.14,<0.4" python -
+```
 
+### 6.7 Prompt chain: suggest Deep Learning topics
 
-
-
-   ```
-   
-   
-   
-  
-
-6. Run a Prompt Chain That Suggests Topics to Learn in Deep Learning
-
-
-
-   ```
-   
+```powershell
 cd C:\ws\agentic-ai
 
 @'
@@ -320,19 +314,13 @@ chain = LLMChain(llm=llm, prompt=prompt_template)
 result = chain.invoke({"AI_topic": description})
 print(result["text"])
 '@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" python -
+```
 
+### 6.8 ReAct agents
 
-   ```
-   
-   
-   
-  
+#### 6.8.1 Web search tool and simple tool (London weather)
 
-7. Build a ReAct Agent That Chooses Between a Web Search Tool and a Simple Tool. This Searches the Web for Today's London Weather
-
-
-
-   ```
+```powershell
 cd C:\ws\agentic-ai
 
 @'
@@ -390,23 +378,13 @@ agent = initialize_agent(
 response = agent.invoke({"input": "What's the weather like today in London?"})
 print(response["output"])
 '@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain>=0.3.14,<0.4" --with "langchain-community>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" --with "langchain-tavily>=0.2,<0.3" --with ddgs python -
+```
 
+#### 6.8.2 Search tool and summarizer tool
 
+Adjust the prompt if you need something else.
 
-   ```
-   
-   
-   
-
-
-
-
-
-7. Build a ReAct Agent with a Search Tool and an LLM-Chain Summarizer Tool. Adjust the prompt if we need something else. 
-
-
-
-   ```
+```powershell
 cd C:\ws\agentic-ai
 
 @'
@@ -474,36 +452,18 @@ prompt = "Search the web for the latest news about the Portugal national footbal
 result = agent.invoke({"input": prompt})
 print(result["output"])
 '@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain>=0.3.14,<0.4" --with "langchain-community>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" --with ddgs python -
+```
 
+---
 
+## 7. Save your work to GitHub
 
+Commit and push to your own repo. `.env` holds your keys, so check it is **not** listed by `git status` before you commit.
 
-   ```
-   
-   
-   
-
-7. Check Installed Package Versions
-
-
-   ```
-   
-   
-   
-
+```powershell
 cd C:\ws\agentic-ai
-
-@'
-from importlib.metadata import version
-
-for package in ["langchain", "langchain-openai", "openai"]:
-    print(f"{package}: {version(package)}")
-'@ | uv run --no-project --python 3.12 --with "langchain>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" python -
-
-
-
-
-   ```
-   
-   
-   
+git add .
+git status
+git commit -m "Add uv project config, lock file and course content"
+git push
+```
