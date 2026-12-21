@@ -7,6 +7,7 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/marked/9.1.6/marked.min.js"></script>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/vs2015.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
 <style>
 html, body {
     margin: 0;
@@ -889,7 +890,7 @@ function loadTopic(flatIndex) {
             contentBox.scrollLeft = 0;
             wireCopyButtons();
             if (window.hljs) {
-                contentBox.querySelectorAll("pre code").forEach(block => hljs.highlightElement(block));
+                contentBox.querySelectorAll("pre code").forEach(highlightBlock);
             }
         })
         .catch(err => {
@@ -924,6 +925,17 @@ contentBox.addEventListener("scroll", () => {
     scrollTick = true;
     requestAnimationFrame(() => { scrollTick = false; if (activeFold) activeFold.sync(); });
 });
+
+// Python inside a PowerShell here-string (@' ... '@) is coloured as Python
+function highlightBlock(block) {
+    const m = block.textContent.match(/^([\s\S]*?@['"][ \t]*\r?\n)([\s\S]*?)(\r?\n['"]@[^\n]*\bpython\b[\s\S]*)$/);
+    if (!m) { hljs.highlightElement(block); return; }
+    const paint = (text, language) => hljs.getLanguage(language)
+        ? hljs.highlight(text, { language }).value
+        : text.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    block.innerHTML = paint(m[1], "powershell") + paint(m[2], "python") + paint(m[3], "powershell");
+    block.classList.add("hljs");
+}
 
 // ── COPY-CODE BUTTONS (added to every <pre> in loaded topic content) ────
 function wireCopyButtons() {

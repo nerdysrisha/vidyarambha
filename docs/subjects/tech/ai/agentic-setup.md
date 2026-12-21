@@ -478,7 +478,7 @@ git push
 
 ## 8. Tokens Count Check / Rate Limit Checks 
 
-Commit and push to your own repo. `.env` holds your keys, so check it is **not** listed by `git status` before you commit.
+ 
 
 ```powershell
 cd C:\ws\agentic-ai
