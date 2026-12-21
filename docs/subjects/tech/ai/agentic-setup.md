@@ -187,6 +187,21 @@ print("GROQ_API_KEY:", "OK" if key.startswith("gsk_") else "MISSING or placehold
 
 </details>
 
+
+
+<details>
+<summary>Sample output</summary>
+
+```text
+
+sample output goes here. 
+```
+
+</details>
+
+
+
+
 ### 6.2 Check the required API keys are loaded
 
 ```powershell
@@ -217,6 +232,19 @@ else:
 
 </details>
 
+
+
+<details>
+<summary>Sample output</summary>
+
+```text
+
+sample output goes here. 
+```
+
+</details>
+
+
 ### 6.3 Check installed package versions
 
 ```powershell
@@ -238,6 +266,21 @@ for package in ["langchain", "langchain-openai", "openai"]:
 - Handy to note down when something stops working.
 
 </details>
+
+
+
+<details>
+<summary>Sample output</summary>
+
+```text
+
+sample output goes here. 
+```
+
+</details>
+
+
+
 
 ### 6.4 Check the LangChain imports (warnings hidden)
 
@@ -267,6 +310,22 @@ print("All LangChain imports OK")
 - If you see the OK line, they all loaded.
 
 </details>
+
+
+
+
+<details>
+<summary>Sample output</summary>
+
+```text
+
+sample output goes here. 
+```
+
+</details>
+
+
+
 
 ### 6.5 Fill a prompt template (no API key needed)
 
@@ -334,6 +393,20 @@ print(chat_model.invoke("What is the capital of India? Answer in 2-3 short sente
 
 </details>
 
+
+
+<details>
+<summary>Sample output</summary>
+
+```text
+
+sample output goes here. 
+```
+
+</details>
+
+
+
 ### 6.7 Prompt chain: suggest Deep Learning topics
 
 ```powershell
@@ -386,6 +459,22 @@ print(result["text"])
 - Fills in the topic, sends it, and prints the reply.
 
 </details>
+
+
+
+
+<details>
+<summary>Sample output</summary>
+
+```text
+
+sample output goes here. 
+```
+
+</details>
+
+
+
 
 ### 6.8 ReAct agents
 
@@ -476,6 +565,16 @@ print(response["output"])
 
 </details>
 
+
+<details>
+<summary>Sample output</summary>
+
+```text
+
+sample output goes here. 
+```
+
+</details>
 
 
 
@@ -664,6 +763,22 @@ print(result["output"])
 
 </details>
 
+
+
+
+<details>
+<summary>Sample output</summary>
+
+```text
+
+sample output goes here. 
+```
+
+</details>
+
+
+
+
 ---
 
 ## 7. Save your work to GitHub
@@ -715,5 +830,17 @@ for label, kind in [("Requests (per day)", "requests"), ("Tokens (per minute)", 
 - Reads the limit details that come back with the reply.
 - Shows requests left today and tokens left this minute.
 - The check itself uses a little of your quota.
+
+</details>
+
+
+
+<details>
+<summary>Sample output</summary>
+
+```text
+
+sample output goes here. 
+```
 
 </details>
