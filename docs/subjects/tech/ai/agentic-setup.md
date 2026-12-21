@@ -389,9 +389,101 @@ print(result["text"])
 
 ### 6.8 ReAct agents
 
-#### 6.8.1 Web search tool and simple tool (London weather)
+1. Agents interact with two things viz., LLM and Tools. 
+2. LLM is already there. 
+3. In below snippet we are adding the Tools. 
+4. For tools, we need to create them first. Eg. below we are creating a small function for Web Search. 
+
+
+#### 6.8.1.1 Web search tool and simple tool (London weather) - WITHOUT THOUGHT RUNNING
 
 ```powershell
+
+
+cd C:\ws\agentic-ai
+
+@'
+import os, warnings
+warnings.filterwarnings("ignore")
+
+from dotenv import load_dotenv
+from langchain.tools import Tool
+from langchain_community.tools import DuckDuckGoSearchRun
+from langchain_openai import ChatOpenAI
+from langchain.agents import create_tool_calling_agent, AgentExecutor
+from langchain_core.prompts import ChatPromptTemplate
+
+load_dotenv(".env", override=True)
+
+# ---- search tool ----
+web_search = DuckDuckGoSearchRun()
+
+if os.getenv("TAVILY_API_KEY"):
+    from langchain_tavily import TavilySearch
+    web_search = TavilySearch(max_results=2)
+
+def search_with_fallback(query: str) -> str:
+    try:
+        return str(web_search.invoke(query))[:1500]
+    except Exception as error:
+        return f"Search failed ({type(error).__name__}). Answer without searching."
+
+search_tool = Tool.from_function(func=search_with_fallback, name=web_search.name, description=web_search.description)
+print("Search tool:", search_tool.name)
+
+# ---- simple tool + agent ----
+def my_tool_function(query: str) -> str:
+    return f"Tool response: {query}"
+
+my_tool = Tool.from_function(func=my_tool_function, name="simple_tool", description="A simple tool")
+tools = [search_tool, my_tool]
+
+
+llm = ChatOpenAI(
+    model="qwen/qwen3.8-27b",
+    base_url="https://api.groq.com/openai/v1",
+    api_key=os.getenv("GROQ_API_KEY"),
+    max_tokens=600,
+    extra_body={"reasoning_effort": "none"},
+)
+
+ 
+
+prompt = ChatPromptTemplate.from_messages([
+    ("system", "You are a helpful assistant. Use tools when needed. Keep answers short."),
+    ("human", "{input}"),
+    ("placeholder", "{agent_scratchpad}"),
+])
+
+agent = create_tool_calling_agent(llm, tools, prompt)
+executor = AgentExecutor(agent=agent, tools=tools, verbose=True, max_iterations=3)
+
+response = executor.invoke({"input": "What's the weather like today in London?"})
+print(response["output"])
+'@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain>=0.3.14,<0.4" --with "langchain-community>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" --with "langchain-tavily>=0.2,<0.3" --with ddgs python -
+
+
+
+```
+
+<details>
+<summary>Explain this code</summary>
+
+- An *agent* is a model that can choose which tool to use.
+- It gets two tools: web search and a dummy practice tool.
+- If the search fails, the agent is told so instead of crashing.
+- It thinks, uses a tool, reads the result, then answers. This can take several model calls.
+
+</details>
+
+
+
+
+
+#### 6.8.1.2 Web search tool and simple tool (London weather) - WITH THOUGHT RUNNING
+
+```powershell
+
 cd C:\ws\agentic-ai
 
 @'
@@ -406,7 +498,7 @@ from langchain.agents import initialize_agent, AgentType
 
 load_dotenv(".env", override=True)
 
-# ---- Cell 1: search tool ----
+# ---- search tool ----
 web_search = DuckDuckGoSearchRun()
 
 if os.getenv("TAVILY_API_KEY"):
@@ -415,40 +507,41 @@ if os.getenv("TAVILY_API_KEY"):
 
 def search_with_fallback(query: str) -> str:
     try:
-        return str(web_search.invoke(query))
+        return str(web_search.invoke(query))[:1500]
     except Exception as error:
-        return f"Search failed ({type(error).__name__}). Try a different query, or answer without searching."
+        return f"Search failed ({type(error).__name__}). Answer without searching."
 
-search_tool = Tool.from_function(
-    func=search_with_fallback,
-    name=web_search.name,
-    description=web_search.description,
-)
+search_tool = Tool.from_function(func=search_with_fallback, name=web_search.name, description=web_search.description)
 print("Search tool:", search_tool.name)
 
-# ---- Cell 2: simple tool + ReAct agent ----
+# ---- simple tool + ReAct agent ----
 def my_tool_function(query: str) -> str:
     return f"Tool response: {query}"
 
 my_tool = Tool.from_function(func=my_tool_function, name="simple_tool", description="A simple tool")
 
 llm = ChatOpenAI(
-    model="openai/gpt-oss-120b",
+    model="qwen/qwen3.8-27b",
     base_url="https://api.groq.com/openai/v1",
     api_key=os.getenv("GROQ_API_KEY"),
+    max_tokens=600,
+    extra_body={"reasoning_effort": "none"},
 )
-tools = [search_tool, my_tool]
 
 agent = initialize_agent(
-    tools, llm,
+    [search_tool, my_tool], llm,
     agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
     verbose=True,
     handle_parsing_errors=True,
+    max_iterations=3,
 )
 
-response = agent.invoke({"input": "What's the weather like today in London?"})
+response = agent.invoke({"input": "What's the weather like today in London? Answer in 2 sentences."})
 print(response["output"])
 '@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain>=0.3.14,<0.4" --with "langchain-community>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" --with "langchain-tavily>=0.2,<0.3" --with ddgs python -
+
+
+
 ```
 
 <details>
@@ -460,6 +553,17 @@ print(response["output"])
 - It thinks, uses a tool, reads the result, then answers. This can take several model calls.
 
 </details>
+
+
+
+
+
+
+
+
+
+
+
 
 #### 6.8.2 Search tool and summarizer tool
 
