@@ -556,12 +556,27 @@ print(response["output"])
 
 
 
+<details>
+<summary>Sample output</summary>
+
+```text
+
+> Entering new AgentExecutor chain...
+Question: What's the weather like today in London? Answer in 2 sentences.
+Thought: I need to find the current weather conditions in London. I will use the search tool to look for this information.
+Action: duckduckgo_search
+Action Input: London weather today
+Observation: October 24, 2026 - High 49° Low 43° Showers in Vicinity Feels Like 43° · London Weather Forecasts. Weather Underground provides local & long-range weather forecasts, weather reports, maps &… 3 days ago - Today, London will experience cool weather, with temperatures ranging between 8 °C and 10 °C. November 16, 2026 - Finance · Sports · Search by city or zip code · Powered by · United Kingdom · London · RealFeel® 38° · Turning cloudy · 8:04 AM · 3:53 PM 1 month ago - 40° · Be prepared with the most accurate 10-day forecast for London, England with highs, lows, chance of precipitation from The Weather Channel and Weather.com 1 day ago - It is 8° in London right now (light rain), feeling like 6°, with 89% humidity and a north wind of 16 km/h.
+Thought:Final Answer: It is currently 8°C in London with light rain, feeling like 6° due to a north wind of 16 km/h. The humidity is high at 89%, making the cool weather feel more damp.
+
+> Finished chain.
+It is currently 8°C in London with light rain, feeling like 6° due to a north wind of 16 km/h. The humidity is high at 89%, making the cool weather feel more damp.
+```
+
+</details>
 
 
-
-
-
-
+ 
 
 
 
