@@ -9,6 +9,7 @@
 - [5. Run your first notebook](#5-run-your-first-notebook)
 - [6. Check all is good](#6-check-all-is-good)
 - [7. Save your work to GitHub](#7-save-your-work-to-github)
+- [8. Tokens and rate limit checks](#8-tokens-count-check--rate-limit-checks)
 
 ---
 
@@ -176,6 +177,16 @@ print("GROQ_API_KEY:", "OK" if key.startswith("gsk_") else "MISSING or placehold
 '@ | uv run --no-project --python 3.12 --with python-dotenv --with langchain-openai python -
 ```
 
+<details>
+<summary>Explain this code</summary>
+
+- Reads your `.env` file.
+- Checks that Python is version 3.12.
+- Checks that two needed packages can be found.
+- Checks that your Groq key starts with `gsk_`. It does not call the model.
+
+</details>
+
 ### 6.2 Check the required API keys are loaded
 
 ```powershell
@@ -197,6 +208,15 @@ else:
 '@ | uv run --no-project --with python-dotenv python -
 ```
 
+<details>
+<summary>Explain this code</summary>
+
+- Reads your `.env` file.
+- Looks for every key named in the required list.
+- Prints which keys are missing, or says all are loaded.
+
+</details>
+
 ### 6.3 Check installed package versions
 
 ```powershell
@@ -209,6 +229,15 @@ for package in ["langchain", "langchain-openai", "openai"]:
     print(f"{package}: {version(package)}")
 '@ | uv run --no-project --python 3.12 --with "langchain>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" python -
 ```
+
+<details>
+<summary>Explain this code</summary>
+
+- Asks Python which version of each package it is using.
+- Prints one line per package.
+- Handy to note down when something stops working.
+
+</details>
 
 ### 6.4 Check the LangChain imports (warnings hidden)
 
@@ -230,6 +259,15 @@ print("All LangChain imports OK")
 '@ | uv run --no-project --python 3.12 --with "langchain>=0.3.14,<0.4" --with "langchain-community>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" --with ddgs python -
 ```
 
+<details>
+<summary>Explain this code</summary>
+
+- Hides warning messages so the result is easy to read.
+- Tries to load each LangChain part the later examples use.
+- If you see the OK line, they all loaded.
+
+</details>
+
 ### 6.5 Fill a prompt template (no API key needed)
 
 ```powershell
@@ -249,6 +287,15 @@ formatted_prompt = prompt_template.format(name="yourname")
 print(formatted_prompt)  # Output: Hello, yourname! How can I help you today?
 '@ | uv run --no-project --python 3.12 --with "langchain>=0.3.14,<0.4" python -
 ```
+
+<details>
+<summary>Explain this code</summary>
+
+- A prompt template is a sentence with a blank in it.
+- `{name}` is the blank.
+- `format` fills the blank and prints the finished sentence. No model is called.
+
+</details>
 
 ### 6.6 Test the Groq connection
 
@@ -276,6 +323,16 @@ print(chat_model.invoke("What is the capital of India? Answer in 2-3 short sente
 
 '@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain-openai>=0.2.14,<0.4" python -
 ```
+
+<details>
+<summary>Explain this code</summary>
+
+- Reads your Groq key and shows only its first 4 characters and length.
+- Connects to the Groq model.
+- Asks one short question and prints the answer.
+- `max_tokens` and low reasoning keep token use small.
+
+</details>
 
 ### 6.7 Prompt chain: suggest Deep Learning topics
 
@@ -319,6 +376,16 @@ result = chain.invoke({"AI_topic": description})
 print(result["text"])
 '@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" python -
 ```
+
+<details>
+<summary>Explain this code</summary>
+
+- Sets up the model.
+- Writes a reusable question with a blank for the AI topic.
+- A *chain* joins the question and the model.
+- Fills in the topic, sends it, and prints the reply.
+
+</details>
 
 ### 6.8 ReAct agents
 
@@ -383,6 +450,16 @@ response = agent.invoke({"input": "What's the weather like today in London?"})
 print(response["output"])
 '@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain>=0.3.14,<0.4" --with "langchain-community>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" --with "langchain-tavily>=0.2,<0.3" --with ddgs python -
 ```
+
+<details>
+<summary>Explain this code</summary>
+
+- An *agent* is a model that can choose which tool to use.
+- It gets two tools: web search and a dummy practice tool.
+- If the search fails, the agent is told so instead of crashing.
+- It thinks, uses a tool, reads the result, then answers. This can take several model calls.
+
+</details>
 
 #### 6.8.2 Search tool and summarizer tool
 
@@ -458,6 +535,16 @@ print(result["output"])
 '@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain>=0.3.14,<0.4" --with "langchain-community>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" --with ddgs python -
 ```
 
+<details>
+<summary>Explain this code</summary>
+
+- Sets up the model and a web search tool.
+- Builds a second tool that summarizes text using the model.
+- The agent decides when to search and when to summarize.
+- Prints the final answer about the Portugal team.
+
+</details>
+
 ---
 
 ## 7. Save your work to GitHub
@@ -472,13 +559,9 @@ git commit -m "Add uv project config, lock file and course content"
 git push
 ```
 
-
-
 ---
 
-## 8. Tokens Count Check / Rate Limit Checks 
-
- 
+## 8. Tokens Count Check / Rate Limit Checks
 
 ```powershell
 cd C:\ws\agentic-ai
@@ -506,5 +589,12 @@ for label, kind in [("Requests (per day)", "requests"), ("Tokens (per minute)", 
 '@ | uv run --no-project --python 3.12 --with python-dotenv --with openai python -
 ```
 
+<details>
+<summary>Explain this code</summary>
 
+- Sends one tiny message to Groq.
+- Reads the limit details that come back with the reply.
+- Shows requests left today and tokens left this minute.
+- The check itself uses a little of your quota.
 
+</details>
