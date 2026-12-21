@@ -482,3 +482,28 @@ print(result["output"])
    
    
    
+
+7. Check Installed Package Versions
+
+
+   ```
+   
+   
+   
+
+cd C:\ws\agentic-ai
+
+@'
+from importlib.metadata import version
+
+for package in ["langchain", "langchain-openai", "openai"]:
+    print(f"{package}: {version(package)}")
+'@ | uv run --no-project --python 3.12 --with "langchain>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" python -
+
+
+
+
+   ```
+   
+   
+   
