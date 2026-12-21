@@ -264,12 +264,16 @@ load_dotenv(".env", override=True)
 key = os.getenv("GROQ_API_KEY")
 print(key[:4], len(key))   # should print: gsk_ and a length of about 56
 
+
 chat_model = ChatOpenAI(
     model="openai/gpt-oss-120b",
     base_url="https://api.groq.com/openai/v1",
     api_key=key,
+    max_tokens=300,
+    extra_body={"reasoning_effort": "low"},
 )
-print(chat_model.invoke("What is Capital of INDIA?").content)
+print(chat_model.invoke("What is the capital of India? Answer in 2-3 short sentences.").content)
+
 '@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain-openai>=0.2.14,<0.4" python -
 ```
 
@@ -467,3 +471,40 @@ git status
 git commit -m "Add uv project config, lock file and course content"
 git push
 ```
+
+
+
+---
+
+## 8. Tokens Count Check / Rate Limit Checks 
+
+Commit and push to your own repo. `.env` holds your keys, so check it is **not** listed by `git status` before you commit.
+
+```powershell
+cd C:\ws\agentic-ai
+
+@'
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
+
+load_dotenv(".env", override=True)
+
+client = OpenAI(base_url="https://api.groq.com/openai/v1", api_key=os.getenv("GROQ_API_KEY"))
+
+r = client.chat.completions.with_raw_response.create(
+    model="openai/gpt-oss-120b",
+    messages=[{"role": "user", "content": "Hi"}],
+    max_tokens=5,
+)
+
+for label, kind in [("Requests (per day)", "requests"), ("Tokens (per minute)", "tokens")]:
+    limit = r.headers.get(f"x-ratelimit-limit-{kind}")
+    left = r.headers.get(f"x-ratelimit-remaining-{kind}")
+    reset = r.headers.get(f"x-ratelimit-reset-{kind}")
+    print(f"{label}: {left} of {limit} left, resets in {reset}")
+'@ | uv run --no-project --python 3.12 --with python-dotenv --with openai python -
+```
+
+
+
