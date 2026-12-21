@@ -194,7 +194,11 @@ print("GROQ_API_KEY:", "OK" if key.startswith("gsk_") else "MISSING or placehold
 
 ```text
 
-sample output goes here. 
+Python: 3.12.10 OK
+langchain_openai OK
+dotenv OK
+GROQ_API_KEY: OK
+
 ```
 
 </details>
@@ -239,7 +243,10 @@ else:
 
 ```text
 
-sample output goes here. 
+All required API keys are loaded.
+
+
+
 ```
 
 </details>
@@ -274,7 +281,11 @@ for package in ["langchain", "langchain-openai", "openai"]:
 
 ```text
 
-sample output goes here. 
+langchain: 0.3.30
+langchain-openai: 0.3.35
+openai: 1.109.1
+
+
 ```
 
 </details>
@@ -319,7 +330,8 @@ print("All LangChain imports OK")
 
 ```text
 
-sample output goes here. 
+All LangChain imports OK
+
 ```
 
 </details>
@@ -355,6 +367,25 @@ print(formatted_prompt)  # Output: Hello, yourname! How can I help you today?
 - `format` fills the blank and prints the finished sentence. No model is called.
 
 </details>
+
+
+
+
+<details>
+<summary>Sample output</summary>
+
+```text
+
+Hello, yourname! How can I help you today?
+
+```
+
+</details>
+
+
+
+
+
 
 ### 6.6 Test the Groq connection
 
@@ -400,7 +431,10 @@ print(chat_model.invoke("What is the capital of India? Answer in 2-3 short sente
 
 ```text
 
-sample output goes here. 
+gsk_ 56
+The capital of India is New Delhi. It serves as the seat of the Indian government and houses major institutions like the President’s residence, Parliament, and Supreme Court.
+
+
 ```
 
 </details>
@@ -468,7 +502,84 @@ print(result["text"])
 
 ```text
 
-sample output goes here. 
+<stdin>:31: LangChainDeprecationWarning: The class `LLMChain` was deprecated in LangChain 0.1.17 and will be removed in 1.0. Use :meth:`~RunnableSequence, e.g., `prompt | llm`` instead.
+### Deep‑Learning Learning Roadmap (2024‑2025)
+
+Below is a curated list of **high‑impact topics** you should master to stay current with the rapid advances in deep learning.  
+For each topic you’ll find:
+
+* **What it is** – a short definition.  
+* **Why it matters today** – the concrete impact on research, industry, or emerging products.  
+* **Suggested learning path** – key papers, tutorials, or libraries to get you started.
+
+| # | Topic | What It Is | Why It’s Important (2024‑2025) | How to Dive In |
+|---|-------|------------|-------------------------------|----------------|
+| **1** | **Foundations & Scalable Training** | Core architectures (CNNs, RNNs, Transformers), optimization tricks, mixed‑precision, distributed data‑parallel (DDP) and pipeline parallelism. | Modern models (GPT‑4, Stable Diffusion, Whisper) are trained on **billions of parameters**; efficient training determines feasibility and cost. | • *Deep Learning* (Goodfellow‑Bengio‑Courville) – refresh basics.<br>• NVIDIA/AMD “**Training at Scale**” webinars.<br>• PyTorch ⚡️ `torch.distributed`, DeepSpeed, Megatron‑LM tutorials. |
+| **2** | **Transformer Evolution** | From the original “Attention is All You Need” to **Vision Transformers (ViT)**, **Switch Transformers**, **Sparse Mixture‑of‑Experts (MoE)**, **Perceiver** and **Mamba** (state‑space models). | Transformers dominate **NLP, vision, audio, and multimodal** tasks. MoE & sparsity cut inference cost by 2‑10× while keeping performance. | • Paper: *“Vision Transformer”* (Dosovitskiy et al., 2020).<br>• Paper: *“Switch Transformers”* (Fedus et al., 2021).<br>• Hugging Face `transformers` library – experiment with `ViT`, `FlaxMamba`. |
+| **3** | **Large Language Models (LLMs) & Alignment** | Training, fine‑tuning, instruction‑following, RLHF (Reinforcement Learning from Human Feedback), safety & alignment techniques. | LLMs are the **core engine** behind chat assistants, code generation, and reasoning tools. Alignment research (e.g., **Constitutional AI**, **Self‑Consistency**) is critical for responsible deployment. | • Paper: *“InstructGPT”* (Ouyang et al., 2022).<br>• OpenAI’s **RLHF** blog post + Open‑source RLHF frameworks (trl, AlignScore).<br>• Practice with LLaMA‑2 / Mistral‑7B via LoRA adapters. |
+| **4** | **Diffusion Models & Generative AI** | Probabilistic denoising diffusion processes, latent diffusion, classifier‑free guidance, text‑to‑image/video generation. | Diffusion models now power **Stable Diffusion, DALL·E‑3, Imagen, Midjourney**, and emerging video generators. They are the leading tech for high‑fidelity, controllable generation. | • Paper: *“Denoising Diffusion Probabilistic Models”* (Ho et al., 2020).<br>• Paper: *“Stable Diffusion”* (Rombach et al., 2022).<br>• Library: `diffusers` (🤗) – run txt2img, img2img, and 3‑D generation. |
+| **5** | **Multimodal Foundations** | Joint models that process text, images, audio, video, and even code (e.g., **CLIP**, **Flamingo**, **CoCa**, **LLaVA**, **GPT‑4‑Vision**, **Whisper**, **AudioLM**). | Real‑world AI agents need **cross‑modal understanding** (e.g., captioning, visual reasoning, audio transcription). Recent breakthroughs combine LLM reasoning with vision/audio encoders. | • Paper: *“CLIP”* (Radford et al., 2021).<br>• Paper: *“LLaVA”* (Li et al., 2023).<br>• Experiment with `openai/clip` & `llava` repos. |
+| **6** | **Efficient & Edge‑Ready Inference** | Quantization (INT8, 4‑bit), pruning, knowledge distillation, TinyML, on‑device acceleration (TensorRT, TVM, ONNX Runtime). | Deploying models on **mobile, IoT, or low‑latency servers** requires aggressive compression without sacrificing accuracy—critical for AR/VR, robotics, and real‑time translation. | • TensorFlow Lite / PyTorch Mobile guides.<br>• Papers: *“QLoRA”* (Dettmers et al., 2023) – 4‑bit fine‑tuning.<br>• Hands‑on: `nncf` (OpenVINO) or `tflite` quantization tools. |
+| **7** | **Self‑Supervised & Contrastive Learning** | Methods that learn representations without labels (e.g., **SimCLR**, **MoCo**, **BYOL**, **MAE**, **BEiT**, **Masked Autoencoders for Video**). | Reduces reliance on massive annotated datasets, fuels pre‑training for **vision, speech, and multimodal** domains. MAE‑style pre‑training powers many new ViTs. | • Paper: *“Masked Autoencoders Are Scalable Vision Learners”* (He et al., 2021).<br>• Library: `facebookresearch/mae` and `solo-learn`. |
+| **8** | **Neural Architecture Search (NAS) & Automated ML** | Search algorithms (reinforcement, evolution, gradient‑based) to discover optimal model topologies, hyper‑parameter optimization (Optuna, Ray Tune). | NAS yields **hardware‑aware** models (e.g., **MobileViT**, **EfficientFormer**) that hit the sweet spot between performance and latency. | • Paper: *“EfficientNetV2”* (Tan et al., 2021) – combine NAS with training tricks.<br>• Tool: `AutoGluon`, `Keras Tuner`. |
+| **9** | **Foundation Model Ethics & Governance** | Bias detection, privacy (DP‑SGD), model provenance, watermarking, provenance tracing, regulatory frameworks (EU AI Act). | As models become **ubiquitous**, responsible deployment—preventing misinformation, ensuring fairness, complying with law—is a core competency. | • Papers: *“DataSheets for Datasets”* (Gebru et al., 2021).<br>• OpenAI **Safety** blog series.<br>• Toolkit: `AIF360`, `Privacy‑RL`. |
+| **10** | **Neural ODEs & Continuous‑Depth Models** | Treating hidden states as solutions to differential equations (Neural ODE, Augmented Neural ODE, Latent ODE). | Enables **adaptive computation**, better modeling of irregular time series, and has applications in physics‑informed learning. | • Paper: *“Neural Ordinary Differential Equations”* (Chen et al., 2018).<br>• Library: `torchdiffeq`. |
+| **11** | **Probabilistic Deep Learning & Uncertainty** | Bayesian neural nets, deep ensembles, Monte‑Carlo dropout, conformal prediction. | Critical for safety‑critical domains (autonomous driving, medical AI) where **calibrated confidence** matters. | • Book: *“Probabilistic Machine Learning”* (Koller et al., 2021).<br>• Library: `torchbnn`, `deepensemble`. |
+| **12** | **Foundation Model Fine‑Tuning Techniques** | Parameter‑efficient methods: LoRA, Adapters, Prompt‑Tuning, Prefix‑Tuning, IA³. | Fine‑tuning massive models on limited data becomes feasible and cost‑effective, democratizing access. | • Paper: *“LoRA: Low‑Rank Adaptation of Large Language Models”* (Hu et al., 2021).<br>• Tools: `peft` (🤗), `lora` in `trl`. |
+| **13** | **Generative Audio & Speech** | Text‑to‑speech (TTS) diffusion, **AudioLM**, **Whisper**, **SpeechGPT**, voice cloning, music generation. | Voice assistants, dubbing, and creative audio generation are exploding; recent models achieve **human‑level fidelity**. | • Paper: *“AudioLM: a Language Modeling Approach to Audio Generation”* (Borsos et al., 2022).<br>• Library: `speechbrain`, `whisper.cpp`. |
+| **14** | **Reinforcement Learning + Foundation Models** | RL from human feedback, decision‑transformer, **MuZero‑like** planning with LLMs, RLHF for robotics. | Merges **reasoning** (LLM) with **sequential decision‑making**, enabling agents that can plan with language. | • Paper: *“Decision Transformer”* (Chen et al., 2021).<br>• Open‑source: `trl` RLHF, `gymnasium` + LLM policy. |
+| **15** | **Emergent Capabilities & Interpretability** | Mechanistic interpretability, probing, circuit analysis, causal tracing, activation atlases. | Understanding **why** large models behave the way they do is vital for debugging, safety, and scientific insight. | • Paper: *“Interpretability of Transformers”* (Olah et al., 2020).<br>• Tools: `TransformerLens`, `Neuroscope`. |
+
+---
+
+#### How to Structure Your Learning Journey
+
+1. **Core Phase (1‑2 months)**  
+   - Refresh fundamentals: back‑prop, CNNs, RNNs, basics of Transformers.  
+   - Hands‑on: Build a CNN (CIFAR‑10) and a small Transformer (tiny‑GPT) from scratch.
+
+2. **Scaling & Efficiency Phase (1 month)**  
+   - Learn mixed‑precision, DDP, and tools like DeepSpeed/FlashAttention.  
+   - Mini‑project: Train a 125 M parameter transformer on a multi‑GPU node.
+
+3. **Specialization Tracks (choose 2‑3, 2‑3 months each)**  
+   - **LLM & Alignment** → RLHF, LoRA fine‑tuning, safety checks.  
+   - **Diffusion & Generative AI** → Stable Diffusion fine‑tuning, text‑to‑video experiments.  
+   - **Multimodal Foundations** → CLIP‑based retrieval, LLaVA chat‑with‑vision.  
+   - **Edge & Efficient Inference** → Quantization, TinyML deployment on Raspberry Pi.
+
+4. **Capstone Project (1‑2 months)**  
+   - Combine at least two tracks: e.g., “LoRA‑fine‑tuned multimodal diffusion model for on‑device image generation”.  
+   - Emphasize reproducibility: version control, data sheets, bias audit.
+
+5. **Ethics & Governance (ongoing)**  
+   - After each technical milestone, run a quick bias/privacy audit using `AIF360` or custom checks.
+
+---
+
+#### Quick Resource Cheat‑Sheet
+
+| Resource Type | Recommended Sources |
+|---------------|----------------------|
+| **Courses** | Coursera “Deep Learning Specialization” (updated 2024), Fast.ai “Practical Deep Learning for Coders” (v4), Stanford CS324 (Transformers & Foundation Models). |
+| **Books** | *Deep Learning* (Goodfellow et al.), *Foundations of Machine Learning* (Mohri et al.), *Probabilistic Machine Learning* (Koller et al.). |
+| **Paper Repositories** | arXiv‑cs.LG → filter “2023‑2024”, Papers with Code → “Top 10 most cited diffusion/LLM papers”. |
+| **Libraries** | PyTorch, TensorFlow, JAX, 🤗 Transformers, 🤗 Diffusers, DeepSpeed, Lightning, `accelerate`, `peft`. |
+| **Communities** | r/MachineLearning, Discord “ML Collective”, Slack “Deep Learning AI”, Kaggle competitions (e.g., “Stable Diffusion Fine‑tuning”). |
+| **Hardware Access** | Google Cloud TPUs (v4), Lambda Labs GPU instances, OpenAI API (for prompt‑engineering baseline). |
+
+---
+
+### Bottom Line
+
+- **Transformers, LLM alignment, and diffusion models** are the *core pillars* of modern deep learning.  
+- **Efficiency (quantization, LoRA, MoE)** and **multimodality** are the fastest‑growing sub‑areas that differentiate cutting‑edge practitioners from the rest.  
+- **Ethics, interpretability, and responsible deployment** are no longer optional—they’re a professional prerequisite.
+
+Focus first on a solid foundation, then specialize in the two or three tracks that align with your career goals (research, product, or applied AI). Iterate quickly with small experiments, and always close the loop with a safety/ethics review. Happy learning! 🚀
+
+
+
 ```
 
 </details>
@@ -571,7 +682,33 @@ print(response["output"])
 
 ```text
 
-sample output goes here. 
+Search tool: duckduckgo_search
+
+
+> Entering new AgentExecutor chain...
+
+Invoking: `duckduckgo_search` with `weather in London today`
+
+
+Search failed (DDGSException). Answer without searching.I'm unable to fetch live weather data right now. For the current conditions in London, I'd recommend checking:
+
+- **Met Office** (metoffice.gov.uk)
+- **BBC Weather**
+- A weather app like AccuWeather or Weather.com
+
+Let me know if there's anything else I can help with!
+
+> Finished chain.
+I'm unable to fetch live weather data right now. For the current conditions in London, I'd recommend checking:
+
+- **Met Office** (metoffice.gov.uk)
+- **BBC Weather**
+- A weather app like AccuWeather or Weather.com
+
+Let me know if there's anything else I can help with!
+
+
+
 ```
 
 </details>
@@ -684,6 +821,8 @@ It is currently 8°C in London with light rain, feeling like 6° due to a north 
 Adjust the prompt if you need something else.
 
 ```powershell
+
+
 cd C:\ws\agentic-ai
 
 @'
@@ -701,56 +840,49 @@ from langchain.agents import initialize_agent, AgentType
 load_dotenv(".env", override=True)
 
 llm = ChatOpenAI(
-    model="openai/gpt-oss-120b",
+    model="qwen/qwen3.8-27b",
     base_url="https://api.groq.com/openai/v1",
     api_key=os.getenv("GROQ_API_KEY"),
+    max_tokens=600,
+    extra_body={"reasoning_effort": "none"},
 )
 
-# ---- Search tool (from the earlier cell) ----
+# ---- Search tool ----
 web_search = DuckDuckGoSearchRun()
 
 def search_with_fallback(query: str) -> str:
     try:
-        return str(web_search.invoke(query))
+        return str(web_search.invoke(query))[:1500]
     except Exception as error:
-        return f"Search failed ({type(error).__name__}). Try a different query, or answer without searching."
+        return f"Search failed ({type(error).__name__}). Answer without searching."
 
-search_tool = Tool.from_function(
-    func=search_with_fallback,
-    name=web_search.name,
-    description=web_search.description,
-)
+search_tool = Tool.from_function(func=search_with_fallback, name=web_search.name, description=web_search.description)
 
 # ---- Summarizer tool built from an LLM chain ----
-prompt_template = "Summarize the following content: {content}"
-llm_chain = LLMChain(llm=llm, prompt=PromptTemplate.from_template(prompt_template))
+llm_chain = LLMChain(llm=llm, prompt=PromptTemplate.from_template("Summarize in 2 sentences: {content}"))
 
 def summarize(content: str) -> str:
     return llm_chain.invoke({"content": content})["text"]
 
-summarize_tool = Tool.from_function(
-    func=summarize,
-    name="Summarizer",
-    description="Summarizes a web page"
-)
+summarize_tool = Tool.from_function(func=summarize, name="Summarizer", description="Summarizes a web page")
 
 # ---- Agent with both tools ----
-tools = [search_tool, summarize_tool]
-
 agent = initialize_agent(
-    tools=tools,
-    agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
+    tools=[search_tool, summarize_tool],
     llm=llm,
+    agent=AgentType.ZERO_SHOT_REACT_DESCRIPTION,
     verbose=True,
-    handle_parsing_errors=True
+    handle_parsing_errors=True,
+    max_iterations=5,
 )
 
-# ---- Run it ----
-#prompt = """Please tell me how to become a good footballer"""
-prompt = "Search the web for the latest news about the Portugal national football team and summarize it."
-result = agent.invoke({"input": prompt})
+result = agent.invoke({"input": "Search ONCE for the latest Portugal national football team news. Do not search again or verify. Then give a Final Answer in 2 sentences from what you found."})
 print(result["output"])
 '@ | uv run --no-project --python 3.12 --with python-dotenv --with "langchain>=0.3.14,<0.4" --with "langchain-community>=0.3.14,<0.4" --with "langchain-openai>=0.2.14,<0.4" --with ddgs python -
+
+
+
+
 ```
 
 <details>
@@ -771,7 +903,24 @@ print(result["output"])
 
 ```text
 
-sample output goes here. 
+<stdin>:34: LangChainDeprecationWarning: The class `LLMChain` was deprecated in LangChain 0.1.17 and will be removed in 1.0. Use :meth:`~RunnableSequence, e.g., `prompt | llm`` instead.
+<stdin>:42: LangChainDeprecationWarning: LangChain agents will continue to be supported, but it is recommended for new use cases to be built with LangGraph. LangGraph offers a more flexible and full-featured framework for building agents, including support for tool-calling, persistence of state, and human-in-the-loop workflows. For details, refer to the `LangGraph documentation <https://langchain-ai.github.io/langgraph/>`_ as well as guides for `Migrating from AgentExecutor <https://python.langchain.com/docs/how_to/migrate_agent/>`_ and LangGraph's `Pre-built ReAct agent <https://langchain-ai.github.io/langgraph/how-tos/create-react-agent/>`_.
+
+
+> Entering new AgentExecutor chain...
+Question: Search ONCE for the latest Portugal national football team news. Do not search again or verify. Then give a Final Answer in 2 sentences from what you found.
+Thought: I need to perform a single search for the latest news regarding the Portugal national football team and then summarize the findings in two sentences without further verification.
+Action: duckduckgo_search
+Action Input: latest Portugal national football team news
+Observation: Latest news on Portugal national football team, providing comprehensive coverage of Euro, UEFA Nations League, World Cup qualifiers, Cristiano Ronaldo, and Seleção das Quinas updates. Follow all the latest Portugal National Football Team news, live results, schedule updates, player news, analysis, highlights and exclusive coverage on MARCA English. 13 hours ago · Catch all the latest and breaking news on Portugal Football Team. Get all updates on Portugal Football Team players, coach and its fans at NDTV Sports. Nov 16, 2026 · Read the latest Portugal National Football Team news and articles. Get breaking news, match reports, player updates, and all the latest Portugal National Football Team stories on Sportsdunia. Latest news on Portuguese football, providing comprehensive coverage of the Primeira Liga, national team, transfers, fixtures, results and key developments.
+Thought:Final Answer: The latest news on the Portugal national football team covers updates regarding the Euro, UEFA Nations League, and World Cup qualifiers, with significant focus on Cristiano Ronaldo. Various sports outlets are providing comprehensive coverage that includes live results, player news, and analysis of the Seleção das Quinas.
+
+> Finished chain.
+The latest news on the Portugal national football team covers updates regarding the Euro, UEFA Nations League, and World Cup qualifiers, with significant focus on Cristiano Ronaldo. Various sports outlets are providing comprehensive coverage that includes live results, player news, and analysis of the Seleção das Quinas.
+
+
+
+
 ```
 
 </details>
@@ -798,6 +947,8 @@ git push
 ## 8. Tokens Count Check / Rate Limit Checks
 
 ```powershell
+
+
 cd C:\ws\agentic-ai
 
 @'
@@ -840,7 +991,11 @@ for label, kind in [("Requests (per day)", "requests"), ("Tokens (per minute)", 
 
 ```text
 
-sample output goes here. 
+
+Requests (per day): 94 of 100 left, resets in 1h26m24s
+Tokens (per minute): 7923 of 8000 left, resets in 577ms
+
+
 ```
 
 </details>
