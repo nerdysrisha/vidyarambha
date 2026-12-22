@@ -464,10 +464,15 @@ html::-webkit-scrollbar, body::-webkit-scrollbar { width: 0; height: 0; backgrou
 @media (max-width: 700px) {
   #content-box .fold-tools { margin: 0 -10px 12px -10px; padding: 6px 10px; }
 }
-/* smooth open / close */
-:root { interpolate-size: allow-keywords; }
-#content-box details.fold::details-content { height: 0; overflow: clip; transition: height 0.3s ease, content-visibility 0.3s allow-discrete; }
-#content-box details.fold[open]::details-content { height: auto; }
+/* sub-sections (### and ####) */
+#content-box details.sub { margin: 8px 0; }
+#content-box details.sub > summary { cursor: pointer; list-style: none; display: flex; align-items: baseline; gap: 6px; }
+#content-box details.sub > summary::-webkit-details-marker { display: none; }
+#content-box details.sub > summary::before { content: "\25BE"; color: #a1521f; width: 1em; flex-shrink: 0; }
+#content-box details.sub:not([open]) > summary::before, #content-box details.sub.closing > summary::before { content: "\25B8"; }
+#content-box details.sub > summary > :is(h3, h4) { margin: 6px 0; }
+#content-box details.sub > .fold-body { padding-left: 16px; border-left: 2px solid #e8e2d5; margin-left: 5px; }
+#content-box details.fold.closing > summary::before { content: "\25B8"; }
 /* explanation panel inside the blue code block */
 #content-box .code-wrap { display: flex; margin: 8px 0 18px 0; background: #0d2036; border: 1px solid #1f4166; border-radius: 8px; }
 #content-box .code-wrap > pre { flex: 1; min-width: 0; margin: 0; border: none; box-shadow: none; background: none; padding-top: 42px; }
@@ -755,6 +760,50 @@ foldAllBtn.addEventListener("click", () => {
 updateFoldBtn();
 
 // ── FOLDABLE SECTIONS: every "##" heading becomes a collapsed block ─────
+const FOLD_MS = 600, SCROLL_MS = 900;   // raise these numbers to go slower
+const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+// animated open / close (works in all modern browsers)
+function setFold(det, open) {
+    const body = det.lastElementChild;
+    const isOpen = det.open && !det.classList.contains("closing");
+    if (open === isOpen) return;
+    const from = det.open ? body.getBoundingClientRect().height : 0;
+    if (body._anim) body._anim.cancel();
+    det.classList.toggle("closing", !open);
+    if (open) det.open = true;
+    const done = () => {
+        if (!open) det.open = false;
+        det.classList.remove("closing");
+        body.style.overflow = "";
+        body._anim = null;
+    };
+    if (calm() || !body.offsetParent) return done();
+    const cs = getComputedStyle(body);
+    const full = { height: body.scrollHeight + "px", paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom };
+    const none = { height: "0px", paddingTop: "0px", paddingBottom: "0px" };
+    body.style.overflow = "hidden";
+    body._anim = body.animate(
+        [open ? { ...none, height: from + "px" } : { ...full, height: from + "px" }, open ? full : none],
+        { duration: FOLD_MS, easing: "ease-in-out", fill: "forwards" });
+    const anim = body._anim;
+    anim.onfinish = () => { done(); anim.cancel(); };
+}
+
+// slow glide; the target is re-measured each frame because sections may still be folding
+let glideId = 0;
+function glide(root, getTop) {
+    cancelAnimationFrame(glideId);
+    const start = root.scrollTop, t0 = performance.now();
+    const step = now => {
+        const p = calm() ? 1 : Math.min(1, Math.max(0, (now - t0) / SCROLL_MS));
+        const e = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        root.scrollTop = start + (getTop() - start) * e;
+        if (p < 1) glideId = requestAnimationFrame(step);
+    };
+    glideId = requestAnimationFrame(step);
+}
+
 let activeFold = null;   // set by makeFoldable for the open topic (used by keyboard + scroll sync)
 function makeFoldable(root) {
     const h2s = Array.from(root.children).filter(el => el.tagName === "H2");
@@ -782,6 +831,30 @@ function makeFoldable(root) {
         dets.push(det);
     });
 
+    // fold ### and #### inside their parent section (open by default)
+    function nest(box, level) {
+        const tag = "H" + level;
+        Array.from(box.children).filter(el => el.tagName === tag).forEach(h => {
+            const det = document.createElement("details");
+            det.className = "sub"; det.open = true;
+            const sum = document.createElement("summary");
+            const body = document.createElement("div");
+            body.className = "fold-body";
+            let n = h.nextSibling;
+            while (n && !(n.nodeType === 1 && /^H[1-6]$/.test(n.tagName) && +n.tagName[1] <= level)) {
+                const next = n.nextSibling;
+                body.appendChild(n);
+                n = next;
+            }
+            box.insertBefore(det, h);
+            sum.appendChild(h);
+            det.append(sum, body);
+            if (level < 4) nest(body, level + 1);
+        });
+        if (level === 3) nest(box, 4);   // #### with no ### above it
+    }
+    dets.forEach(d => nest(d.lastElementChild, 3));
+
     // pinned toolbar: jump menu + expand/collapse all
     const tools = document.createElement("div");
     tools.className = "fold-tools";
@@ -790,12 +863,12 @@ function makeFoldable(root) {
     const targets = [];
     dets.forEach(d => {
         targets.push({ el: d.querySelector("summary h2"), det: d, top: true });
-        d.querySelectorAll(".fold-body h3").forEach(h3 => targets.push({ el: h3, det: d, top: false }));
+        d.querySelectorAll(".fold-body h3, .fold-body h4").forEach(h => targets.push({ el: h, det: d, top: false }));
     });
     targets.forEach((t, i) => {
         const o = document.createElement("option");
         o.value = i;
-        o.textContent = (t.top ? "" : "\u00A0\u00A0\u00A0") + t.el.textContent.trim();
+        o.textContent = "\u00A0\u00A0\u00A0".repeat(+t.el.tagName[1] - 2) + t.el.textContent.trim();
         sel.appendChild(o);
     });
     tools.appendChild(sel);
@@ -809,15 +882,33 @@ function makeFoldable(root) {
     window.addEventListener("resize", setTb);
 
     function scrollToEl(el, det, isTop) {
-        const sumH = isTop ? 0 : det.querySelector("summary").offsetHeight;
-        const y = el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop;
-        root.scrollTo({ top: y - tb() - sumH - 6, behavior: "smooth" });
+        glide(root, () => {
+            const sumH = isTop ? 0 : det.querySelector("summary").offsetHeight;
+            return el.getBoundingClientRect().top - root.getBoundingClientRect().top + root.scrollTop - tb() - sumH - 6;
+        });
     }
+    root.onwheel = root.ontouchstart = root.onmousedown = () => cancelAnimationFrame(glideId);
+
+    // clicking any heading: animate, and bring it under the dropdown when opening
+    root.querySelectorAll("details.fold > summary, details.sub > summary").forEach(sum => {
+        sum.addEventListener("click", e => {
+            if (e.target.closest("a")) return;
+            e.preventDefault();
+            const det = sum.parentNode;
+            const open = !det.open || det.classList.contains("closing");
+            setFold(det, open);
+            if (open) {
+                const top = det.classList.contains("fold");
+                scrollToEl(top ? det : sum, det.closest("details.fold"), top);
+            }
+            setTimeout(syncSel, FOLD_MS + 50);
+        });
+    });
 
     // ── Up/Down section navigation (buttons + keyboard) ──
     const topIdx = dets.map(d => targets.findIndex(t => t.top && t.det === d));
     let cur = -1, lastGo = 0;
-    const locked = () => Date.now() - lastGo < 700;     // while a smooth scroll is running, trust our own state
+    const locked = () => Date.now() - lastGo < SCROLL_MS + 100;     // while a smooth scroll is running, trust our own state
     function current() {
         const limit = root.getBoundingClientRect().top + tb() + 12;
         let c = -1;
@@ -826,9 +917,18 @@ function makeFoldable(root) {
     }
     const curIdx = () => locked() ? cur : current();
     function syncSel() {
-        const c = curIdx();
-        sel.value = c >= 0 ? String(topIdx[c]) : "";
+        if (locked()) return;
+        const rootTop = root.getBoundingClientRect().top + tb();
+        let found = -1;
+        targets.forEach((t, i) => {
+            for (let d = t.el.closest("details").parentElement.closest("details"); d; d = d.parentElement.closest("details"))
+                if (!d.open) return;                       // hidden inside a folded section
+            const sumH = t.top ? 0 : t.det.querySelector("summary").offsetHeight;
+            if (t.el.getBoundingClientRect().top <= rootTop + sumH + 24) found = i;
+        });
+        sel.value = found >= 0 ? String(found) : "";
     }
+
     function go(dir) {
         const c = curIdx();
         const n = c + dir;
@@ -839,11 +939,11 @@ function makeFoldable(root) {
             sel.value = "";
             return;
         }
-        if (c >= 0 && c !== n) dets[c].open = false;     // close the one we are leaving (others you opened stay open)
-        dets[n].open = true;
+        if (c >= 0 && c !== n) setFold(dets[c], false);     // close the one we are leaving (others you opened stay open)
+        setFold(dets[n], true);
         cur = n; lastGo = Date.now();
         sel.value = String(topIdx[n]);
-        setTimeout(() => scrollToEl(dets[n], dets[n], true), 320);
+        scrollToEl(dets[n], dets[n], true);
     }
 
     tools.addEventListener("click", e => {
@@ -851,16 +951,17 @@ function makeFoldable(root) {
         if (!a) return;
         if (a === "next") { go(1); return; }
         if (a === "prev") { go(-1); return; }
-        dets.forEach(d => d.open = (a === "open"));
+        root.querySelectorAll("details.fold, details.sub").forEach(d => setFold(d, a === "open"));
     });
     sel.addEventListener("change", () => {
         if (sel.value === "") return;
         const t = targets[+sel.value];
-        t.det.open = true;
+        setFold(t.det, true);
+        for (let d = t.el.closest("details"); d; d = d.parentElement.closest("details")) setFold(d, true);
         cur = dets.indexOf(t.det); lastGo = Date.now();
-        sel.value = String(topIdx[cur]);
+        sel.value = String(targets.indexOf(t));
         sel.blur();                                      // so Up/Down keys go to section navigation, not the drop-down
-        setTimeout(() => scrollToEl(t.top ? t.det : t.el, t.det, t.top), 320);
+        scrollToEl(t.top ? t.det : t.el, t.det, t.top);
     });
 
     // blank space at the end so even the last section can be scrolled up to the top
