@@ -123,7 +123,7 @@ Select-String GROQ_API_KEY .env
 
 ---
 
-## 5. Run your first notebook
+## 5. Test Jupyter Notebook 
 
 1. In the Explorer panel, open **`Part1`** and click **`Basic_Agent.ipynb`**.
 2. Click **Select Kernel** in the top-right corner of the notebook → **Python Environments** → choose **`.venv`** (Python 3.12).
@@ -145,6 +145,8 @@ Select-String GROQ_API_KEY .env
 Your setup is done. Every other notebook in the course works the same way.
 
 **Coming back later:** open VS Code, then **File → Open Recent** → your course folder. There is nothing to install again.
+
+6. However, in steps ahead I have placed an inline script for quick testing without the need for this approach. Both ways work. 
 
 ---
 
@@ -597,6 +599,8 @@ Focus first on a solid foundation, then specialize in the two or three tracks th
 
 #### 6.8.1.1 Web search tool and simple tool (London weather) - WITHOUT THOUGHT RUNNING
 
+
+
 ```powershell
 
 
@@ -717,6 +721,31 @@ Let me know if there's anything else I can help with!
 
 
 #### 6.8.1.2 Web search tool and simple tool (London weather) - WITH THOUGHT RUNNING
+
+
+1. The script loads settings and API keys from the .env file.
+2. It sets up a web search tool. It uses DuckDuckGo by default, or Tavily if TAVILY_API_KEY is set.
+3. The search is wrapped in search_with_fallback. This keeps only the first 1500 characters of the result. If the search fails, it returns a "Search failed" message instead of crashing.
+4. It creates a second tool named simple_tool, which calls my_tool_function. This is a practice tool that only sends back the text it receives.
+5. It connects to the model qwen/qwen3.8-27b through Groq.
+6. It creates a ReAct agent with both tools. ReAct means "Reason + Act".
+7. The user asks: "What's the weather like today in London? Answer in 2 sentences."
+8. The agent sends the model the question, along with the tool names and descriptions.
+9. The model writes a Thought, which is its reasoning about what to do next. Here, it decides it needs to search for the current weather.
+10. The model then writes an Action, which is the name of the tool to use. Here, it picks duckduckgo_search, not simple_tool.
+11. The model also writes an Action Input, which is the text to send to the tool: "London weather today".
+12. The agent, not the model, runs the chosen tool with that input.
+13. The tool's result comes back as an Observation. Here, it is a mix of weather text with different dates and temperatures.
+14. The agent sends the Observation back to the model, together with the earlier steps.
+15. The model writes a new Thought. If the information is not enough, it can choose another Action and repeat steps 9 to 14.
+16. If the model decides it has enough information, it writes a Final Answer. In this run, it did so after one search.
+17. The loop is limited to 3 iterations (max_iterations=3), so it cannot run forever.
+18. If the agent cannot read the model's reply format, handle_parsing_errors=True lets it send the error back and try again.
+19. The script prints the final answer. verbose=True also shows the steps while the agent runs.
+20. The answer may not be fully correct, because search results can be old or mixed. The agent does not automatically check the facts.
+
+
+
 
 ```powershell
 
