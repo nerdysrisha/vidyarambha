@@ -763,7 +763,7 @@ foldAllBtn.addEventListener("click", () => {
 updateFoldBtn();
 
 // ── FOLDABLE SECTIONS: every "##" heading becomes a collapsed block ─────
-const FOLD_MS = 900, FOLD_MAX_MS = 1600, SCROLL_MS = 1300;   // raise these numbers to go slower
+const FOLD_MS = 1200, SCROLL_MS = 1300;   // raise these numbers to go slower
 const calm = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // animated open / close (works in all modern browsers)
@@ -781,15 +781,17 @@ function setFold(det, open) {
         body.style.overflow = "";
         body._anim = null;
     };
-    if (calm() || !body.offsetParent) return done();
+    if (!body.offsetParent) return done();
     const cs = getComputedStyle(body);
-    const full = { height: body.scrollHeight + "px", paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom };
-    const none = { height: "0px", paddingTop: "0px", paddingBottom: "0px" };
+    // animate only the part you can see, so the whole duration is visible even for long sections
+    const view = document.getElementById("content-box").getBoundingClientRect().bottom - body.getBoundingClientRect().top;
+    const h = Math.max(0, Math.min(body.scrollHeight, view));
+    const full = { height: h + "px", paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, opacity: 1 };
+    const none = { height: "0px", paddingTop: "0px", paddingBottom: "0px", opacity: 0 };
     body.style.overflow = "hidden";
     body._anim = body.animate(
-        [open ? { ...none, height: from + "px" } : { ...full, height: from + "px" }, open ? full : none],
-        // taller sections get more time, so they don't rush
-        { duration: Math.min(FOLD_MAX_MS, FOLD_MS + body.scrollHeight * 0.4), easing: "cubic-bezier(0.45, 0.05, 0.55, 0.95)", fill: "forwards" });
+        [open ? { ...none, height: from + "px" } : { ...full, height: Math.min(from, h) + "px" }, open ? full : none],
+        { duration: FOLD_MS, easing: "cubic-bezier(0.45, 0.05, 0.55, 0.95)", fill: "forwards" });
     const anim = body._anim;
     anim.onfinish = () => { done(); anim.cancel(); };
 }
@@ -905,7 +907,7 @@ function makeFoldable(root) {
                 const top = det.classList.contains("fold");
                 scrollToEl(top ? det : sum, det.closest("details.fold"), top);
             }
-            setTimeout(syncSel, FOLD_MAX_MS + 50);
+            setTimeout(syncSel, FOLD_MS + 50);
         });
     });
 
